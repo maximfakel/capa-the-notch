@@ -1,0 +1,43 @@
+# The macOS app: built and tested on every change outside the ports' paths.
+# Signing is not checked here: the certificate is the author's alone, and
+# Scripts/check.sh checks the signature on the author's Mac.
+name: macOS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'linux/**'
+      - 'windows/**'
+      - '**.md'
+      - '.github/workflows/linux.yml'
+  pull_request:
+    paths-ignore:
+      - 'linux/**'
+      - 'windows/**'
+      - '**.md'
+      - '.github/workflows/linux.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: swift build
+        run: swift build
+
+      - name: Tests
+        run: swift run CapacityNotchTests
