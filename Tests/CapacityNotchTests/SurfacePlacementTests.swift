@@ -225,19 +225,23 @@ private func finderWindow(_ x: CGFloat) -> ScreenWindow {
 
 func enteringFullscreenIsToldFromTheFirstFrame() throws {
     // Desktop to fullscreen Chrome, frame by frame.
-    let frames = [(1898, -222, 589), (1339, -781, 30), (856, -1264, -453), (538, -1582, -771), (210, -1910, -1300), (82, -2038, -1300)]
-        .map { chromeX, desktopX, finderX in
-            fullscreenSpace + desktop(at: CGFloat(desktopX)) + chrome(at: CGFloat(chromeX)) + [finderWindow(CGFloat(finderX))]
-        }
-        + [55, 13, 2, 0].map { fullscreenSpace + chrome(at: $0) }
-    let seen = verdicts(frames)
+    // The types are spelled out: Swift 6.3 gives up inferring them in time.
+    let slide: [(chrome: CGFloat, desktop: CGFloat, finder: CGFloat)] = [
+        (1898, -222, 589), (1339, -781, 30), (856, -1264, -453), (538, -1582, -771), (210, -1910, -1300), (82, -2038, -1300),
+    ]
+    let sliding: [[ScreenWindow]] = slide.map { step -> [ScreenWindow] in
+        fullscreenSpace + desktop(at: step.desktop) + chrome(at: step.chrome) + [finderWindow(step.finder)]
+    }
+    let settled: [[ScreenWindow]] = ([55, 13, 2, 0] as [CGFloat]).map { x -> [ScreenWindow] in fullscreenSpace + chrome(at: x) }
+    let seen = verdicts(sliding + settled)
     try expect(!seen.contains(false), "From the first frame of the slide, Chrome arriving is fullscreen: \(seen)")
 }
 
 func leavingFullscreenIsToldOnceTheApplicationHasGone() throws {
     // Fullscreen Chrome back to the desktop.
-    let whileChromeShows = verdicts([(278, -1842), (1261, -859), (1979, -141)].map { chromeX, desktopX in
-        fullscreenSpace + desktop(at: CGFloat(desktopX)) + chrome(at: CGFloat(chromeX)) + [finderWindow(CGFloat(desktopX) + 811)]
+    let slide: [(chrome: CGFloat, desktop: CGFloat)] = [(278, -1842), (1261, -859), (1979, -141)]
+    let whileChromeShows = verdicts(slide.map { step -> [ScreenWindow] in
+        fullscreenSpace + desktop(at: step.desktop) + chrome(at: step.chrome) + [finderWindow(step.desktop + 811)]
     })
     try expect(!whileChromeShows.contains(false), "While Chrome is still sliding out, it is still fullscreen: \(whileChromeShows)")
 

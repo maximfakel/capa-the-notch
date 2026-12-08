@@ -1,0 +1,40 @@
+# The macOS app: built and tested on every pull request, and on every push to
+# main outside the ports' paths. Every pull request, a port's too: the check is
+# required for main, and a required check that never runs holds a merge forever.
+# Signing is not checked here: the certificate is the author's alone, and
+# Scripts/check.sh checks the signature on the author's Mac.
+name: macOS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'linux/**'
+      - 'windows/**'
+      - '**.md'
+      - '.github/workflows/linux.yml'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: swift build
+        run: swift build
+
+      - name: Tests
+        run: swift run CapacityNotchTests
