@@ -1,4 +1,6 @@
-# The macOS app: built and tested on every change outside the ports' paths.
+# The macOS app: built and tested on every pull request, and on every push to
+# main outside the ports' paths. Every pull request, a port's too: the check is
+# required for main, and a required check that never runs holds a merge forever.
 # Signing is not checked here: the certificate is the author's alone, and
 # Scripts/check.sh checks the signature on the author's Mac.
 name: macOS
@@ -12,11 +14,6 @@ on:
       - '**.md'
       - '.github/workflows/linux.yml'
   pull_request:
-    paths-ignore:
-      - 'linux/**'
-      - 'windows/**'
-      - '**.md'
-      - '.github/workflows/linux.yml'
 
 permissions:
   contents: read
