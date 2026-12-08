@@ -311,7 +311,7 @@ final class MultitouchReader: @unchecked Sendable {
         let now = ProcessInfo.processInfo.systemUptime
         var sane = (0..<64).contains(count) && (count == 0 || touches != nil)
         var contacts: [TouchContact] = []
-        let surface = lock.withLock { device.flatMap { surfaces[$0] } } ?? (160, 100)
+        let surface = lock.withLock { device.flatMap { surfaces[$0] } } ?? (width: 160, height: 100)
         if sane, let touches {
             for index in 0..<count {
                 let p = touches + index * Self.stride
