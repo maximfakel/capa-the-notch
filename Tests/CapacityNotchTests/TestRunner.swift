@@ -550,6 +550,10 @@ enum CapacityNotchTestRunner {
                 theCompactSurfaceTakesItsHeightFromTheMenuBar
             ),
             (
+                "NotchGeometryTests.aScreenShowingNoMenuBarTakesTheSystemsHeight",
+                aScreenShowingNoMenuBarTakesTheSystemsHeight
+            ),
+            (
                 "CodexCapacityServiceTests.connectingCodexPublishesFreshCapacityFromTheAppServer",
                 connectingCodexPublishesFreshCapacityFromTheAppServer
             ),
