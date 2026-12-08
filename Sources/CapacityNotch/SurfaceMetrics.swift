@@ -5,7 +5,7 @@ import Combine
 /// The shape of the strip the surface sits in, and which display it sits on.
 ///
 /// Measured rather than assumed, and measured again whenever the displays
-/// change: a menu bar is 38 points tall on a notched laptop and 22 on an
+/// change: a menu bar is 38 points tall on a notched laptop and 30 on an
 /// external screen, and a surface that kept the first number after moving to
 /// the second would hang into the window below it.
 @MainActor
@@ -135,15 +135,17 @@ final class SurfaceMetrics: ObservableObject {
     }
 
     private static func measure(on screen: NSScreen?) -> NotchGeometry {
+        let macOS = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
         guard let screen else {
-            return NotchGeometry(menuBarHeight: NSStatusBar.system.thickness, notchWidth: 0)
+            return NotchGeometry(menuBarHeight: NotchGeometry.standardMenuBarHeight(macOSMajorVersion: macOS), notchWidth: 0)
         }
 
         return NotchGeometry.measure(
             screenWidth: screen.frame.width,
             safeAreaTop: screen.safeAreaInsets.top,
             auxiliaryTopLeftWidth: screen.auxiliaryTopLeftArea?.width,
-            statusBarThickness: NSStatusBar.system.thickness
+            screenMenuBarHeight: screen.frame.maxY - screen.visibleFrame.maxY,
+            macOSMajorVersion: macOS
         )
     }
 

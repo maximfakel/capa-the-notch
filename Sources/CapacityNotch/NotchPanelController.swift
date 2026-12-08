@@ -1383,7 +1383,7 @@ final class NotchPanelController: NSWindowController, NSWindowDelegate {
         // once for the open surface with room for the spring's overshoot,
         // and grows, without animation, only if the content outgrows it.
         let room = NSSize(
-            width: max(panel.frame.width, geometry.surfaceWidth() + Self.overshoot * 2),
+            width: max(panel.frame.width, geometry.surfaceWidth() + max(Self.overshoot, SurfaceOutline.shoulder) * 2),
             height: max(panel.frame.height, size.height + Self.overshoot, Self.minimumRoomHeight)
         )
         let frame = Self.frame(of: room, on: screen)

@@ -36,14 +36,23 @@ public struct NotchGeometry: Equatable, Sendable {
     ///     height on a notched display and zero elsewhere.
     ///   - auxiliaryTopLeftWidth: the width of `NSScreen.auxiliaryTopLeftArea`,
     ///     the usable menu bar to the left of the notch.
-    ///   - statusBarThickness: the fallback for a display with no notch.
+    ///   - screenMenuBarHeight: what the menu bar takes off the top of this
+    ///     screen, `frame.maxY - visibleFrame.maxY`: the height on a display
+    ///     with no notch. Not `NSStatusBar.thickness`, which is 22 on every
+    ///     screen while the menu bar is 30 from macOS 26 (issue 2).
+    ///   - macOSMajorVersion: which height a menu bar has, for a screen
+    ///     showing none just now: one that hides it, or that shares one Space
+    ///     with the others.
     public static func measure(
         screenWidth: CGFloat,
         safeAreaTop: CGFloat,
         auxiliaryTopLeftWidth: CGFloat?,
-        statusBarThickness: CGFloat
+        screenMenuBarHeight: CGFloat,
+        macOSMajorVersion: Int
     ) -> NotchGeometry {
-        let height = safeAreaTop > 0 ? safeAreaTop : statusBarThickness
+        let height = safeAreaTop > 0 ? safeAreaTop
+            : screenMenuBarHeight > 0 ? screenMenuBarHeight
+            : standardMenuBarHeight(macOSMajorVersion: macOSMajorVersion)
 
         guard
             let sideWidth = auxiliaryTopLeftWidth,
@@ -54,6 +63,12 @@ public struct NotchGeometry: Equatable, Sendable {
         }
 
         return NotchGeometry(menuBarHeight: height, notchWidth: screenWidth - sideWidth * 2)
+    }
+
+    /// The menu bar of a display with no notch: 30 points from macOS 26,
+    /// 24 before it.
+    public static func standardMenuBarHeight(macOSMajorVersion: Int) -> CGFloat {
+        macOSMajorVersion >= 26 ? 30 : 24
     }
 
     /// The open surface: the notch, with room for a Provider card on each

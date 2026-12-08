@@ -178,7 +178,8 @@ func theCompactSurfaceTakesItsHeightFromTheMenuBar() throws {
         screenWidth: 2056,
         safeAreaTop: 38,
         auxiliaryTopLeftWidth: 918,
-        statusBarThickness: 22
+        screenMenuBarHeight: 39,
+        macOSMajorVersion: 26
     )
 
     try expect(
@@ -215,16 +216,19 @@ func theCompactSurfaceTakesItsHeightFromTheMenuBar() throws {
         "A notch wider than either drawing still leaves a figure each side, got \(vast.compactWidth())"
     )
 
+    // A Studio Display with the MacBook's lid closed, on macOS 26 and later:
+    // the menu bar is 30 points, while the status bar still reports 22.
     let plain = NotchGeometry.measure(
-        screenWidth: 1920,
+        screenWidth: 2560,
         safeAreaTop: 0,
         auxiliaryTopLeftWidth: nil,
-        statusBarThickness: 22
+        screenMenuBarHeight: 30,
+        macOSMajorVersion: 26
     )
 
     try expect(
-        plain.menuBarHeight == 22,
-        "A display without a notch falls back to the status bar, got \(plain.menuBarHeight)"
+        plain.menuBarHeight == 30,
+        "A display without a notch takes its menu bar from the screen, got \(plain.menuBarHeight)"
     )
     try expect(plain.notchWidth == 0, "A display without a notch has no notch to straddle")
 
@@ -232,12 +236,37 @@ func theCompactSurfaceTakesItsHeightFromTheMenuBar() throws {
         screenWidth: 1440,
         safeAreaTop: 38,
         auxiliaryTopLeftWidth: 1440,
-        statusBarThickness: 22
+        screenMenuBarHeight: 39,
+        macOSMajorVersion: 26
     )
     try expect(
         mirrored.notchWidth == 0,
         "A strip as wide as the screen leaves no notch, got \(mirrored.notchWidth)"
     )
+}
+
+/// A screen whose menu bar hides itself, or that shows none because the
+/// displays share one Space, takes nothing off its top: the surface then takes
+/// the height the system gives a menu bar, 30 points from macOS 26 and 24
+/// before it.
+func aScreenShowingNoMenuBarTakesTheSystemsHeight() throws {
+    let tahoe = NotchGeometry.measure(
+        screenWidth: 1920,
+        safeAreaTop: 0,
+        auxiliaryTopLeftWidth: nil,
+        screenMenuBarHeight: 0,
+        macOSMajorVersion: 26
+    )
+    try expect(tahoe.menuBarHeight == 30, "From macOS 26 a menu bar is 30 points, got \(tahoe.menuBarHeight)")
+
+    let sequoia = NotchGeometry.measure(
+        screenWidth: 1920,
+        safeAreaTop: 0,
+        auxiliaryTopLeftWidth: nil,
+        screenMenuBarHeight: 0,
+        macOSMajorVersion: 15
+    )
+    try expect(sequoia.menuBarHeight == 24, "Before macOS 26 a menu bar is 24 points, got \(sequoia.menuBarHeight)")
 }
 
 func anUnreadSurfaceShowsNoNumbersAtAll() throws {
